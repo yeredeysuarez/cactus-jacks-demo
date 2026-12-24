@@ -74,13 +74,20 @@
     z.hidden = false;
   });
 
-  // Portada: de lo que está en marcha, se marca lo que antes termina.
+  // Portada: primero lo que está en marcha, después lo que viene y al final lo que ya ha terminado hoy.
   const dia = $('[data-hoy]');
   if (dia) {
-    const t = tramo(noche), v = deAyer ? h + 24 : h; dia.hidden = !t;
+    const t = tramo(noche), v = deAyer ? h + 24 : h, li = $$('li', dia); dia.hidden = !t;
     if (t) { const c = $('[data-cierre]', dia); c.textContent = c.dataset.cierre.replace('%', deNum(t[1])); }
-    const ya = abierto && $$('li', dia).filter(li => v >= +li.dataset.de && v < +li.dataset.a).sort((a, b) => a.dataset.a - b.dataset.a)[0];
-    if (ya) { ya.classList.add('ahora'); $('em', ya).hidden = false; }
+    const pon = (x, k) => { const e = $('em', x); x.classList.add(k); e.textContent = dia.dataset[k]; e.hidden = false; };
+    if (abierto) {
+      const ya = li.filter(x => v >= +x.dataset.de && v < +x.dataset.a).sort((a, b) => a.dataset.a - b.dataset.a)[0], fin = li.filter(x => v >= +x.dataset.a);
+      li.filter(x => x !== ya && +x.dataset.de > v).forEach(x => pon(x, 'luego')); fin.forEach(x => { pon(x, 'fin'); dia.append(x); });
+      if (ya) { pon(ya, 'ahora'); dia.prepend(ya); }
+    }
+    li.forEach(x => { if ('bar' in x.dataset && !x.classList.contains('ahora')) x.hidden = true; }); // el cierre ya lo dice la línea de arriba
+    const ev = t ? enFecha(noche).filter(e => !e.c) : [], n = $('[data-noche]');
+    if (ev.length) { $('span', n).textContent = ev.map(e => (e.h ? hora(e.h) + ' ' : '') + e.n).join(', '); n.hidden = false; }
   }
 
   // Safari deja a veces el control enfocado bajo la cabecera o la barra: se termina de colocar. Solo con teclado o al escribir.
