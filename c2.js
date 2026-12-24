@@ -29,6 +29,14 @@
   $$('[data-hasta]').forEach(e => { e.hidden = e.dataset.hasta < noche; });
   $$('[data-idioma]').forEach(a => a.addEventListener('click', () => { a.href = a.getAttribute('href').split(/[?#]/)[0] + location.search + location.hash; }));
 
+  // Letra más grande, para leer la carta en la mesa. Se recuerda en este dispositivo.
+  const raizH = document.documentElement, letras = $$('[data-letra]'), marcaL = () => letras.forEach(b => b.setAttribute('aria-pressed', raizH.classList.contains('grande')));
+  letras.forEach(b => b.addEventListener('click', () => {
+    const y = b.getBoundingClientRect().top, fija = () => scrollBy({ top: b.getBoundingClientRect().top - y, behavior: 'instant' }), si = raizH.classList.toggle('grande'); marcaL();
+    try { if (si) localStorage.cjLetra = 1; else localStorage.removeItem('cjLetra'); } catch { /* sin almacenamiento: solo en esta visita */ }
+    fija(); setTimeout(fija, 60); // el botón no se mueve de sitio
+  })); marcaL();
+
   // Menú móvil: se cierra con Escape, al tocar fuera o al salir con el tabulador.
   const mas = $('.mas');
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && mas.open) { mas.open = false; $('summary', mas).focus(); } });
@@ -78,6 +86,7 @@
   const linea = e => { const d = el('div', 'ev' + (e.c ? ' anulado' : '')); d.append(el(e.c ? 's' : 'strong', '', e.n), el('span', '', e.c ? (es ? 'Cancelado' : 'Cancelled') : hora(e.h) || pend)); if (e.x) d.append(el('p', '', e.x)); return d; };
   const enFecha = f => eventos.filter(e => e.f ? e.f === f : e.d === diaDe(f) && (!e.i || f >= e.i) && (!e.j || f <= e.j) && !(e.z || []).includes(f)).sort((a, b) => ((a.h || '99') < '06' ? '9' + a.h : a.h || '99').localeCompare((b.h || '99') < '06' ? '9' + b.h : b.h || '99'));
   if (sem) {
+    sem.hidden = !eventos.length; const aviso = $('.sin-agenda'); if (aviso) aviso.hidden = !!eventos.length;
     const lunes = suma(noche, -((diaDe(noche) + 6) % 7)), ver = grupo(sem);
     for (let i = 0; i < 7; i++) {
       const f = suma(lunes, i), d = String(diaDe(f)), b = $(`button[data-ver="${d}"]`, sem), p = $(`[data-panel="${d}"]`, sem);
@@ -148,7 +157,7 @@
   window.addEventListener('hashchange', llega); llega();
 
   // Sección actual en la cabecera, el menú y la barra inferior.
-  const vistas = new Set(), partes = ['menu', 'whats-on', 'live-sports', 'about', 'gallery', 'find-us'].map(i => document.getElementById(i));
+  const vistas = new Set(), partes = ['menu', 'whats-on', 'live-sports', 'about', 'gallery', 'reviews', 'find-us'].map(i => document.getElementById(i));
   const io = new IntersectionObserver(xs => {
     xs.forEach(x => x.isIntersecting ? vistas.add(x.target) : vistas.delete(x.target));
     const d = partes.filter(p => vistas.has(p)).pop();
