@@ -112,6 +112,10 @@
     partes.forEach(p => io.observe(p));
   }
 
+  // Mapa de Google: solo se carga al pedirlo, en el sitio del plano. Así no pesa ni deja cookies al abrir la página.
+  const gm = $('[data-mapa]');
+  if (gm) { gm.parentElement.hidden = false; gm.addEventListener('click', () => { const f = el('iframe'); f.src = gm.dataset.mapa; f.title = gm.dataset.t; f.allowFullscreen = true; f.referrerPolicy = 'no-referrer-when-downgrade'; f.tabIndex = 0; $('.lamina').replaceChildren(f); $('.plano figcaption').remove(); gm.parentElement.remove(); f.focus({ preventScroll: true }); }); }
+
   // Plano: la calle se traza y el marcador cae una sola vez, al verlo.
   const pl = $('.plano'); if (pl) { const ve = new IntersectionObserver(x => { if (x[0].isIntersecting) { pl.classList.add('vista'); ve.disconnect(); } }, { threshold: .5 }); ve.observe(pl); }
 })();
