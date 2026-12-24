@@ -54,7 +54,7 @@ main:focus{outline:0}:focus-visible{outline:3px solid var(--foco,var(--rojo));ou
 html:not(.js) :is(.dias,.dias-p article:not(.on),.dias-p h2){display:none}
 .prox{margin-top:2rem}.prox ol{margin-top:.75rem;border-top:2px dotted var(--madera)}.prox li{grid-template-columns:6.5rem 5rem 1fr;padding:.6rem 0;border-bottom:2px dotted var(--madera);font-size:1.0625rem}
 .shows{padding:var(--aire) 0;text-align:center}.shows ul{display:grid;grid-template-columns:1fr 1fr;gap:.9rem 1rem;margin-top:1.5rem;font:700 1.25rem/1.2 var(--tit);color:var(--madera);text-transform:uppercase}
-.partido{padding-bottom:var(--aire)}.partido .env{display:grid;gap:1.25rem}.partido p{margin-top:.6rem}.partido ul{display:grid;gap:.75rem}.partido li{padding-left:1.1rem;border-left:4px solid #e07b1f}
+.partido{padding-bottom:var(--aire)}.partido .env{display:grid;gap:1.25rem}.partido p{margin-top:.6rem}.partido li{padding:.75rem 0;border-top:2px dotted var(--madera)}.partido li:last-child{border-bottom:2px dotted var(--madera)}
 /* cómo llegar */
 .visita{display:grid;gap:2rem;padding-bottom:var(--aire)}.visita dl{border-top:2px dotted var(--madera);margin-bottom:1.25rem}.visita dl div{padding:.8rem 0;border-bottom:2px dotted var(--madera)}.visita dt{font:700 1.125rem/1.3 var(--tit);color:var(--madera)}.estado{font-weight:650}.esp{margin-top:.25rem}
 .plano svg{width:100%;height:auto;border-radius:var(--r);border:2px solid var(--madera)}.plano figcaption{font-size:.9375rem;margin-top:.35rem;color:var(--suave)}.plano a{display:inline-block;padding-block:.35rem}
