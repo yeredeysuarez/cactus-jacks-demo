@@ -26,6 +26,8 @@
     if (abierto) { e.textContent = e.dataset.abierto.replace('%', deNum((deAyer ? tA : tH)[1])); return; }
     for (let i = 0; i < 15; i++) { const f = suma(hoyF, i), t = tramo(f); if (t && (i || h < t[0])) { e.textContent = (i ? e.dataset.otro : e.dataset.cerrado).replace('#', texto(f, { weekday: 'long' })).replace('%', deNum(t[0])); return; } }
   });
+  // Un día sin desayunos, la carta lo dice en presente. Se guía por la fecha de hoy, también de madrugada.
+  $$('[data-nodias]').forEach(e => { if (e.dataset.nodias.split(',').includes(String(diaDe(hoyF)))) { e.textContent = e.dataset.hoyno; e.classList.add('hoy-no'); } });
   $$('[data-hasta]').forEach(e => { e.hidden = e.dataset.hasta < noche; });
   $$('[data-idioma]').forEach(a => a.addEventListener('click', () => { a.href = a.getAttribute('href').split(/[?#]/)[0] + location.search + location.hash; }));
 
@@ -115,22 +117,14 @@
   }
 
   // Mapa de Google: solo se carga al pedirlo, en el sitio del plano. Así no pesa ni deja cookies al abrir la página.
-  // Sin clave: mapa incrustado. Con clave en datos/local.json: mapa propio con el cactus de marcador. Si falla, vuelve el plano dibujado.
+  // Es el código oficial de «Compartir > Insertar un mapa», sin clave ni coste. Sin conexión, sigue el plano dibujado.
   const gm = $('[data-mapa]');
   if (gm) {
     const d = gm.dataset, lam = $('.lamina'), plano = lam.firstElementChild, abre = gm.textContent, cap = $('.plano figcaption'), aviso = gm.nextElementSibling; let puesto = false;
     const vuelve = () => { puesto = false; lam.replaceChildren(plano); gm.textContent = abre; cap.hidden = aviso.hidden = false; };
-    const marco = () => { const f = el('iframe'); f.src = d.mapa; f.title = d.t; f.allowFullscreen = true; f.referrerPolicy = 'no-referrer-when-downgrade'; f.tabIndex = 0; lam.replaceChildren(f); f.focus({ preventScroll: true }); };
-    const propio = () => {
-      const c = el('div', 'gmapa'); c.setAttribute('role', 'region'); c.setAttribute('aria-label', d.t); c.tabIndex = -1; lam.replaceChildren(c);
-      const falla = () => { if (puesto) marco(); }, reloj = setTimeout(falla, 8000);
-      window.gm_authFailure = falla;
-      window.cjMapa = () => { clearTimeout(reloj); if (!puesto) return; const G = window.google.maps, pos = { lat: +d.lat, lng: +d.lng }, i = el('img', 'gm-cactus'); i.src = d.icono; i.alt = ''; const m = new G.Map(c, { center: pos, zoom: 17, mapId: d.id, gestureHandling: 'cooperative', streetViewControl: false, mapTypeControl: false }); new G.marker.AdvancedMarkerElement({ map: m, position: pos, title: d.nombre, content: i }); c.focus({ preventScroll: true }); };
-      if (window.google?.maps?.marker) return window.cjMapa();
-      const s = el('script'); s.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(d.clave)}&v=weekly&loading=async&libraries=marker&callback=cjMapa&language=${es ? 'es' : 'en-GB'}&region=ES`; s.async = true; s.onerror = () => { clearTimeout(reloj); falla(); }; document.head.append(s);
-    };
+    const marco = () => { const f = el('iframe'); f.src = d.mapa; f.title = d.t; f.allowFullscreen = true; f.referrerPolicy = 'strict-origin-when-cross-origin'; f.tabIndex = 0; lam.replaceChildren(f); f.focus({ preventScroll: true }); };
     gm.parentElement.hidden = false;
-    gm.addEventListener('click', () => { if (puesto) return vuelve(); if (navigator.onLine === false) return; puesto = true; gm.textContent = d.plano; cap.hidden = aviso.hidden = true; d.clave ? propio() : marco(); });
+    gm.addEventListener('click', () => { if (puesto) return vuelve(); if (navigator.onLine === false) return; puesto = true; gm.textContent = d.plano; cap.hidden = aviso.hidden = true; marco(); });
     addEventListener('offline', () => { if (puesto) vuelve(); });
   }
 
